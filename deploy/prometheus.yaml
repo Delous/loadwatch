@@ -1,0 +1,32 @@
+server:
+  persistentVolume:
+    enabled: false
+  retention: 4h
+  global:
+    scrape_interval: 10s
+    evaluation_interval: 10s
+alertmanager:
+  persistence:
+    enabled: false
+prometheus-node-exporter:
+  enabled: false
+prometheus-pushgateway:
+  enabled: false
+serverFiles:
+  alerting_rules.yml:
+    groups:
+      - name: loadwatch
+        rules:
+          - alert: FrequentOutliers
+            expr: sum(increase(loadwatch_anomalies_total[1m])) > 5
+            labels:
+              severity: warning
+            annotations:
+              summary: "За минуту обнаружено больше пяти аномалий"
+          - alert: SustainedLoad
+            expr: sum(rate(loadwatch_high_forecasts_total[1m])) > 0
+            for: 30s
+            labels:
+              severity: info
+            annotations:
+              summary: "Прогноз RPS выше порога. Проверьте запас ресурсов источника"
